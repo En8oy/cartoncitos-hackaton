@@ -14,9 +14,10 @@ En las tiendas de abarrotes y misceláneas el fiado se apunta en un cuaderno. El
 - **QR en la tienda:** `POST /codi/qr` genera el Mensaje de Cobro con un concepto legible ("Tienda - Folio 000123"), un `numRef` y una vigencia de 10 minutos.
 - **Cobro al celular:** `POST /codi/pn` le manda la solicitud de pago a la app del banco del cliente, sin QR. La usan el tendero, el propio cliente desde su link y el cobro automático.
 - **Cobro automático:** el día que le toca pagar, y cada 3 días de atraso, Cartoncitos calcula lo que el cliente debía pagar a la fecha y le manda solo un Mensaje de Cobro CoDi al celular, junto con un WhatsApp que le avisa la hora límite. Solo sale a teléfonos verificados y con permiso del cliente, y la tienda puede apagarlo.
+- **Cuenta de cada tienda:** el tendero registra su CLABE (`POST /bank-account`) y, ya activa, el dinero llega directo del banco del cliente al suyo (`bankAccountId`). Cartoncitos nunca lo toca.
 - **Reacción al resultado:** el webhook `codi.qr.payment_received` / `codi.pn.payment_received` llega firmado (Standard Webhooks, HMAC verificado). El abono se registra una sola vez por `transactionId`, el saldo baja en vivo en la pantalla de la tienda y en la del cliente (con confeti), y al cliente le llega un recibo por WhatsApp con su nuevo saldo y su próximo pago. Si el webhook tarda, la app consulta el estado con `GET /transaction`.
 
-**Hecho para la vida real.** Postgres con RLS por tienda, límites y periodos de pago calculados en la base, idempotencia en cada pago, 150 pruebas automáticas (pgTAP) y un demo que se restablece solo cada hora. Todo corre en producción, con pagos CoDi reales.
+**Hecho para la vida real.** Postgres con RLS por tienda, límites y periodos de pago calculados en la base, idempotencia en cada pago, 159 pruebas automáticas (pgTAP) y un demo que se restablece solo cada hora. Todo corre en producción, con pagos CoDi reales.
 
 Cartoncitos no presta dinero: registra la venta de mercancía a crédito de la tienda y la cobra con CoDi, sin comisión, desde la app del banco que el cliente ya tiene.
 
@@ -27,8 +28,8 @@ Cartoncitos no presta dinero: registra la venta de mercancía a crédito de la t
 - Pey no tiene entorno de pruebas: el demo cobra montos reales pequeños en producción.
 - Los mensajes (código, avisos de fiado, recordatorios y recibos) salen por WhatsApp con OpenWA, una pasarela propia y no oficial; si falla, salen por SMS desde un celular Android con httpSMS. Para uso comercial se pasaría a la API oficial de WhatsApp Business. La tienda demo no manda mensajes, para no escribirle a desconocidos.
 - El pase de Google Wallet funciona en el modo demo de Google: solo lo pueden guardar las cuentas registradas como de prueba. 
+- Cada tienda recibe en su propia cuenta, pero Banxico tarda hasta 5 días hábiles en activarla. Mientras tanto, y siempre en la tienda demo, los cobros llegan a la cuenta de pruebas de Pey y no se devuelven; la app lo avisa antes de cobrar.
 - No se verifica que quien registra una tienda sea su dueño.
-- Hoy todos los cobros entran a una sola cuenta CoDi. La API de Pey permite una cuenta por tienda (`bankAccountId`); falta conectarlo.
 
 ## Cómo probarlo
 
@@ -41,7 +42,7 @@ Cartoncitos no presta dinero: registra la venta de mercancía a crédito de la t
 
 Entras a la tienda de prueba **Abarrotes La Esquina**, con 8 clientes en distintas situaciones. Se restablece sola cada hora, así que lo que cambies se borra.
 
-**Importante: los cobros son reales.** Pey no tiene entorno de pruebas, así que todo corre en producción y cada pago CoDi mueve dinero de verdad. Usa montos de $1 a $5. Para pagar necesitas la app de un banco con CoDi activado.
+**Importante: los cobros son reales.** Pey no tiene entorno de pruebas, así que todo corre en producción y cada pago CoDi mueve dinero de verdad. En el demo, ese dinero llega a la cuenta de pruebas de Pey y no se devuelve: usa montos de $1 a $5. Para pagar necesitas la app de un banco con CoDi activado.
 
 **1. Recorre el tablero (1 min).** En el inicio verás cuánto te deben en total, a quién le toca pagar hoy (Pedro Ramírez) y quién va atrasado (Juan Pérez, 9 días; Rosa Hernández, 3 días). Toca a un cliente para abrir su ficha: saldo, nivel, límite, próximo pago y movimientos.
 

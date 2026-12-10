@@ -301,3 +301,16 @@ Nombre, eslogan, colores y textos de marca viven solo en `src/config/marca.ts`. 
 - **/mapa:** al abrir y al pulsar "Buscar tiendas en esta zona" corre `Place.searchByText` en la zona visible (hasta 20 por consulta) o con el nombre que escriba el dueño. Los resultados se muestran sobre el mapa de Google con "Datos de Google Maps". `google_reclamadas(text[])` (anon) marca cuáles ya usan Cartoncito.
 - **Reclamar:** "Es mi tienda: reclamarla" → `/registro?google=<place_id>`, que precarga nombre y dirección con `Place.fetchFields` y, ya creada la tienda, llama `reclamar_google(p_place_id, p_region)` (authenticated). Un negocio solo lo reclama una tienda (P0001 "Esta tienda ya fue reclamada en Cartoncito."); reclamar otro suelta el anterior.
 - **Contadores:** `mapa_resumen().google = [{region,total,reclamadas}]`. Se rotulan "tiendas encontradas en Google Maps", nunca "registradas".
+
+## 12. Cuenta de cobro de la tienda
+
+`cuenta-cobro` (tendero con sesión):
+
+| Entrada | Respuesta |
+| --- | --- |
+| `{ accion: "ver" }` | `{ es_demo, activa, en_tramite, con_error }`; pregunta a Pey por la que esté en trámite |
+| `{ accion: "registrar", clabe, titular, entidad: "PERSON"\|"BUSINESS", rfc? }` | Lo mismo, con la nueva en trámite |
+
+Cada cuenta: `{ titular, banco, ultimos4, estado, error, created_at }` o `null`. La CLABE completa nunca regresa ni se guarda. Errores: `CLABE_INVALIDA` (400), `EN_TRAMITE` (409), `NO_DISPONIBLE` (403, demo), `DEMASIADOS_INTENTOS` (429, 3 al día).
+
+Tabla `cuentas_cobro`: el tendero solo lee las suyas (RLS); escribe el servidor. Una en trámite a la vez. Se cobra en la activa más reciente: mientras la nueva se activa, sigue la anterior.

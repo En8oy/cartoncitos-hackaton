@@ -479,7 +479,8 @@
     "webhook-httpsms": { "verify_jwt": false },
     "webhook-openwa": { "verify_jwt": false },
     "verificar-telefono": { "verify_jwt": false },
-    "avisar-fiado": { "verify_jwt": false }
+    "avisar-fiado": { "verify_jwt": false },
+    "cuenta-cobro": { "verify_jwt": false }
   },
 
   "analytics": {

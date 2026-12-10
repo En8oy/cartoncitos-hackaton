@@ -74,6 +74,7 @@ Se ven solo los nombres y una huella: `npx supabase@latest secrets list`. Lo má
 2. **Desarrollador → Crear API Key** vinculada a esa cuenta → `PEY_API_KEY`.
 3. **Engrane de la llave → Webhook**: `https://<ref>.supabase.co/functions/v1/webhook-pey` → `PEY_WEBHOOK_SECRET`.
 4. `PEY_MODO=produccion`.
+5. **Cuenta de cada tienda** (Ajustes → "Dónde recibes tu dinero"): `cuenta-cobro` registra la CLABE en Pey; Banxico tarda hasta 5 días hábiles. El estado se actualiza con el evento `bank.account.updated` del webhook y cada vez que el tendero abre Ajustes o el tablero. En la base solo quedan titular, banco y últimos 4 dígitos (`cuentas_cobro`); `cobros.cuenta_cobro_id` dice a qué cuenta llegó cada cobro (null = cuenta de la API key, la de pruebas).
 
 **Diagnóstico rápido**
 

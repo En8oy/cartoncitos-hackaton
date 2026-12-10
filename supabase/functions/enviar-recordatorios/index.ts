@@ -11,6 +11,7 @@ import { adminClient, tiendaDeSesion } from "../_shared/supabase.ts";
 import * as mensajes from "../_shared/mensajes.ts";
 import { pesos } from "../_shared/validacion.ts";
 import { emitirCobro } from "../_shared/cobros.ts";
+import { cuentaActiva } from "../_shared/cuentas.ts";
 import type { CobroRow } from "../_shared/supabase.ts";
 
 interface Candidato {
@@ -94,7 +95,8 @@ Deno.serve(manejar(async (req) => {
       if (eIns.code === "23505") continue;
       throw eIns;
     }
-    const cobro = await cobroAutomatico(db, c, fila!.id);
+    // El disparo diario no cobra si el dinero no le llegaría a la tienda (cuenta de pruebas).
+    const cobro = porCron && !(await cuentaActiva(db, c.tienda_id)) ? null : await cobroAutomatico(db, c, fila!.id);
     if (cobro === undefined) resumen.cobros_fallidos++;
     else if (cobro) resumen.cobros_enviados++;
     try {

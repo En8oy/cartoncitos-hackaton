@@ -43,9 +43,9 @@ src/
   tienda/                LayoutTienda, Deudores (dashboard), ClienteNuevo, ClienteDetalle, Cobro, Ajustes
   cliente/               MiCartoncito (/c/:token), PagoCliente
 supabase/
-  migrations/            21 migraciones (esquema, vista, triggers, periodos, pagos, demo, RLS, cron…)
-  functions/             16 Edge Functions + _shared (pey.ts, mensajes.ts, recibos.ts, wallet.ts…)
-  tests/                 pgTAP (150 pruebas)
+  migrations/            22 migraciones (esquema, vista, triggers, periodos, pagos, demo, RLS, cron…)
+  functions/             17 Edge Functions + _shared (pey.ts, mensajes.ts, recibos.ts, wallet.ts…)
+  tests/                 pgTAP (159 pruebas)
 scripts/crear-demo.mjs   crea el usuario y la tienda demo
 video/pelicula/          video de la entrega en HyperFrames (generar.py escribe las escenas)
 docs/                    ver tabla de arriba

@@ -12,10 +12,12 @@ import type { SaldoCliente } from '../types/dominio'
 import Aviso from '../componentes/Aviso.vue'
 import Cargando from '../componentes/Cargando.vue'
 import CampoMarca from '../componentes/CampoMarca.vue'
+import { useCuentaCobro } from '../composables/useCuentaCobro'
 
 const sesion = useSesion()
 const abrirFiar = inject<(id?: string | null) => void>('abrirFiar', () => {})
 const abrirCobrar = inject<(id?: string | null) => void>('abrirCobrar', () => {})
+const { datos: cuenta, enPruebas, cargar: cargarCuenta } = useCuentaCobro()
 const { clientes, filtrados, busqueda, totalPorCobrar, cobrarHoy, vencidos, cargando, error, cargar } = useDeudores()
 
 const wa = (c: SaldoCliente) =>
@@ -39,6 +41,7 @@ const recargar = () => { cargar(); cargarMes() }
 let canal: RealtimeChannel | null = null
 onMounted(() => {
   cargarMes()
+  cargarCuenta(true).catch(() => {}) // solo decide el aviso de la cuenta
   canal = supabase
     .channel('tablero')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'movimientos' }, recargar)
@@ -84,6 +87,14 @@ const uso = (c: SaldoCliente) => {
 <template>
   <div class="py-8">
     <Aviso :texto="error" :reintentar="recargar" class="mb-5" />
+    <RouterLink
+      v-if="enPruebas && !sesion.esDemo" :to="{ name: 'ajustes', hash: '#cuenta-cobro' }"
+      class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-box border-2 border-secondary bg-base-100 px-5 py-3"
+    >
+      <span v-if="cuenta?.en_tramite"><b>Tu cuenta está en revisión.</b> Mientras se activa, lo que cobres llega a la cuenta de pruebas, no a ti.</span>
+      <span v-else><b>Agrega tu cuenta para recibir tu dinero.</b> Por ahora lo que cobres llega a la cuenta de pruebas, no a ti.</span>
+      <span class="font-bold underline underline-offset-2">{{ cuenta?.en_tramite ? 'Ver estado' : 'Agregar cuenta' }}</span>
+    </RouterLink>
 
     <div class="bento">
       <!-- 1. Por cobrar (grande) -->

@@ -1,8 +1,9 @@
 // webhook-pey: avisos de pago de Pey.
 import { corsHeaders } from "../_shared/cors.ts";
 import { ok, error, ErrorApi } from "../_shared/respuestas.ts";
-import { aplicarPago } from "../_shared/supabase.ts";
+import { adminClient, aplicarPago } from "../_shared/supabase.ts";
 import * as pey from "../_shared/pey.ts";
+import { type CuentaCobro, sincronizar } from "../_shared/cuentas.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -10,6 +11,14 @@ Deno.serve(async (req) => {
   try {
     const aviso = await pey.verificarWebhook(req);
     if (!aviso) return error(401, "NO_AUTORIZADO", "Firma inválida.");
+    if (aviso.tipo === "bank.account.updated") {
+      // Solo avisa que algo cambió: el estado se pregunta a Pey, cuenta por cuenta en trámite.
+      const db = adminClient();
+      const { data, error: eC } = await db.from("cuentas_cobro").select("*").in("estado", ["pendiente", "procesando"]);
+      if (eC) throw eC;
+      for (const c of (data ?? []) as CuentaCobro[]) await sincronizar(db, c);
+      return ok({ ok: true, estado: "cuenta" });
+    }
     if (!aviso.pey_id) {
       // Evento válido que no es un abono (link de pago, cuenta bancaria…).
       console.log("Aviso de Pey ignorado:", aviso.tipo);

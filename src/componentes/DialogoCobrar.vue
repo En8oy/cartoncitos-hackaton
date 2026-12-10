@@ -11,6 +11,7 @@ import CampoMarca from './CampoMarca.vue'
 import CampoMonto from './CampoMonto.vue'
 import QrCobro from './QrCobro.vue'
 import { celebrarPago } from '../lib/confeti'
+import { useCuentaCobro } from '../composables/useCuentaCobro'
 import type { CanalCobro, CobroFila, CobroPublico, RespuestaCobro, SaldoCliente } from '../types/dominio'
 
 // Fila de saldos_clientes. La vista marca todo como nullable, pero cliente_id
@@ -27,6 +28,7 @@ const emit = defineEmits<{
 }>()
 
 const dlg = ref<HTMLDialogElement | null>(null)
+const { enPruebas, cargar: cargarCuenta } = useCuentaCobro()
 const paso = ref<Paso>('elegir')
 const clientes = ref<ClienteSaldo[]>([])
 const cargandoLista = ref(false)
@@ -89,6 +91,7 @@ async function abrir(clienteId: string | null = null) {
   fijo.value = !!clienteId
   paso.value = clienteId ? 'monto' : 'elegir'
   dlg.value?.showModal()
+  cargarCuenta(true).catch(() => {}) // solo decide el aviso; cobrar no depende de esto
   try {
     if (clienteId) {
       const c = (await consulta(
@@ -272,6 +275,10 @@ defineExpose({ abrir })
             Enviar a su celular
           </button>
         </div>
+        <p v-if="enPruebas" class="rounded-box border-2 border-secondary p-3 text-sm">
+          <b>Modo de prueba:</b> este dinero llega a la cuenta de pruebas de Pey, no a tu tienda, y no se devuelve.
+          <RouterLink :to="{ name: 'ajustes', hash: '#cuenta-cobro' }" class="font-bold underline underline-offset-2" @click="dlg?.close()">Ver mi cuenta</RouterLink>
+        </p>
         <p class="text-xs opacity-65">"Enviar a su celular" le manda la solicitud de pago a la app de su banco; su número debe estar registrado en CoDi.</p>
       </form>
 

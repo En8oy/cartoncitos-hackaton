@@ -335,3 +335,29 @@ export function enviarCodigoTelefono(cliente_id: string): Promise<RespuestaVerif
 export function confirmarCodigoTelefono(cliente_id: string, codigo: string): Promise<RespuestaVerificacion> {
   return invocar<RespuestaVerificacion>('verificar-telefono', { cliente_id, accion: 'confirmar', codigo }, 'No se pudo confirmar el código.')
 }
+
+/** Una cuenta de la tienda. La CLABE completa nunca regresa del servidor. */
+export interface CuentaDeCobro {
+  titular: string
+  banco: string | null
+  ultimos4: string
+  estado: 'pendiente' | 'procesando' | 'activa' | 'error'
+  error: string | null
+  created_at: string
+}
+/** Respuesta de cuenta-cobro. Sin `activa`, los cobros llegan a la cuenta de pruebas. */
+export interface EstadoCuentaCobro {
+  es_demo: boolean
+  activa: CuentaDeCobro | null
+  en_tramite: CuentaDeCobro | null
+  con_error: CuentaDeCobro | null
+}
+export interface NuevaCuenta {
+  clabe: string
+  titular: string
+  entidad: 'PERSON' | 'BUSINESS'
+  rfc?: string
+}
+/** Ver o registrar la cuenta donde la tienda recibe sus cobros CoDi. */
+export const cuentaCobro = (entrada: { accion: 'ver' } | ({ accion: 'registrar' } & NuevaCuenta)): Promise<EstadoCuentaCobro> =>
+  invocar('cuenta-cobro', { ...entrada }, entrada.accion === 'ver' ? 'No se pudo revisar tu cuenta.' : 'No se pudo registrar la cuenta, intenta de nuevo.')

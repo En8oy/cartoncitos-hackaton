@@ -16,6 +16,7 @@ import { origenDireccion } from '../stores/sesion'
 import Aviso from '../componentes/Aviso.vue'
 import CampoMarca from '../componentes/CampoMarca.vue'
 import CampoDireccion from '../componentes/CampoDireccion.vue'
+import CuentaCobro from '../componentes/CuentaCobro.vue'
 
 const sesion = useSesion()
 const router = useRouter()
@@ -335,6 +336,8 @@ async function cambiarContrasena() {
         </div>
       </section>
 
+      <CuentaCobro class="t-sms" />
+
       <!-- 5. Recordatorios por WhatsApp o SMS -->
       <section class="t-sms flex flex-col rounded-box border-2 border-secondary bg-base-100 p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -414,8 +417,8 @@ async function cambiarContrasena() {
       <section class="t-chica flex flex-col rounded-box bg-base-100 p-6">
         <p class="etiqueta"><span class="cuadrito"></span>Cuenta</p>
         <p class="mt-2 truncate text-sm opacity-75" :title="sesion.usuario?.email">{{ sesion.usuario?.email }}</p>
-        <form v-if="!sesion.esDemo" class="mt-3 flex items-end gap-2" @submit.prevent="cambiarContrasena">
-          <CampoMarca v-model="nuevaContrasena" etiqueta="Contraseña nueva" type="password" autocomplete="new-password" placeholder="Mínimo 6" class="flex-1" />
+        <form v-if="!sesion.esDemo" class="mt-3 flex flex-wrap items-end gap-3" @submit.prevent="cambiarContrasena">
+          <CampoMarca v-model="nuevaContrasena" etiqueta="Contraseña nueva" type="password" autocomplete="new-password" placeholder="Mínimo 6" class="w-full min-w-0" />
           <button type="submit" class="btn btn-sm">Cambiar</button>
         </form>
         <Aviso :tipo="msgCuentaTipo" :texto="msgCuenta" class="mt-2" />

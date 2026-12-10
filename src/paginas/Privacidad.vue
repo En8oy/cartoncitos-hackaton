@@ -27,6 +27,10 @@ const secciones: Seccion[] = [
     d: 'Con nadie para fines comerciales. Solo los procesan los servicios que hacen funcionar la app: Pey y CoDi para cobrar tus abonos, WhatsApp y httpSMS para enviarte el código, los avisos, los recordatorios y los recibos, y nuestro proveedor de base de datos para guardarlos de forma segura.',
   },
   {
+    t: 'Si tienes una tienda',
+    d: 'Para que tus cobros lleguen directo a tu cuenta, le pasamos a Pey tu CLABE, el nombre del titular y, si lo das, tu RFC. Nosotros solo guardamos el nombre, el banco y los últimos 4 dígitos. El dinero nunca pasa por nosotros.',
+  },
+  {
     t: 'Tu link es personal',
     d: 'Quien tenga tu link puede ver tu saldo. Si lo compartiste por error, pide a tu tienda uno nuevo: el anterior deja de funcionar.',
   },

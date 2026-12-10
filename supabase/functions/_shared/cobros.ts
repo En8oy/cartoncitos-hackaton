@@ -6,6 +6,7 @@ import { ErrorApi } from "./respuestas.ts";
 import { pesos } from "./validacion.ts";
 import type { CobroRow } from "./supabase.ts";
 import * as pey from "./pey.ts";
+import { cuentaActiva } from "./cuentas.ts";
 
 /** Tope opcional por cobro (secreto PEY_TOPE_CENTAVOS). */
 export function revisarTope(monto: number): void {
@@ -51,6 +52,9 @@ export async function emitirCobro(db: SupabaseClient, o: {
   if (eFolio) throw eFolio;
   const sufijo = ` - Folio ${String(folio).padStart(6, "0")}`;
   const nombreTienda = (o.tiendaNombre || "Tienda").slice(0, 40 - sufijo.length).trim();
+  // Directo a la cuenta de la tienda si ya está activa; si no, a la de pruebas. Con cuenta
+  // activa, un error de Pey detiene el cobro: nunca se manda a la de pruebas por respaldo.
+  const cuenta = await cuentaActiva(db, o.tiendaId);
   let creado: pey.CobroPey;
   try {
     creado = await pey.crearCobro({
@@ -60,6 +64,7 @@ export async function emitirCobro(db: SupabaseClient, o: {
       telefono: o.telefono,
       numRef: String(Number(folio) % 10_000_000),
       expiracionS: o.expiracionS,
+      cuentaPeyId: cuenta?.pey_id ?? null,
     });
   } catch (e) {
     if (e instanceof ErrorApi) throw e;
@@ -79,6 +84,7 @@ export async function emitirCobro(db: SupabaseClient, o: {
     qr_imagen_url: creado.qr_imagen_url ?? null,
     link: creado.link ?? null,
     origen: o.origen,
+    cuenta_cobro_id: cuenta?.id ?? null,
     expira_at: creado.expira_at ?? null,
   }).select("*").single();
   if (eIns) throw eIns;

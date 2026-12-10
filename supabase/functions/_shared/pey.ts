@@ -41,7 +41,11 @@ export const puedeSimular = modo === "simulado";
 const API = "https://api.pey.mx";
 const EXPIRACION_S = 600; // 10 min (mínimo de Pey: 360)
 
-async function llamarPey(metodo: "GET" | "POST", ruta: string, cuerpo?: unknown) {
+async function llamarPey(
+  metodo: "GET" | "POST", ruta: string, cuerpo?: unknown,
+  /** Convierte un error de Pey (status y error.type) en uno propio; null = el genérico. */
+  traducir?: (status: number, tipo: string) => ErrorApi | null,
+) {
   const llave = Deno.env.get("PEY_API_KEY") ?? "";
   if (!llave) throw new ErrorApi(501, "PEY_PENDIENTE", "Falta configurar la llave de Pey.");
   const r = await fetch(API + ruta, {
@@ -55,7 +59,8 @@ async function llamarPey(metodo: "GET" | "POST", ruta: string, cuerpo?: unknown)
   if (!r.ok) {
     console.error(`Pey ${metodo} ${ruta} -> ${r.status}`, texto.slice(0, 500));
     if (r.status === 429) throw new ErrorApi(429, "PEY_LIMITE", "Pey está ocupado, intenta en un momento.");
-    throw new ErrorApi(502, "PEY_NO_RESPONDE", "No se pudo generar el cobro, intenta de nuevo.");
+    const propio = traducir?.(r.status, String((datos.error as Record<string, unknown> | undefined)?.type ?? ""));
+    throw propio ?? new ErrorApi(502, "PEY_NO_RESPONDE", "No se pudo generar el cobro, intenta de nuevo.");
   }
   return datos;
 }
@@ -73,11 +78,13 @@ const diezDigitos = (tel: string) => tel.replace(/\D/g, "").slice(-10);
  * Sin teléfono: QR (POST /codi/qr). Con teléfono: notificación al celular (POST /codi/pn).
  */
 export async function crearCobro(
-  { monto_centavos, referencia, concepto, telefono, numRef, expiracionS }:
+  { monto_centavos, referencia, concepto, telefono, numRef, expiracionS, cuentaPeyId }:
     {
       monto_centavos: number; referencia: string; concepto: string; telefono?: string | null; numRef?: string;
       /** Vigencia en segundos (mínimo 360). Por omisión, EXPIRACION_S. */
       expiracionS?: number;
+      /** Cuenta de la tienda en Pey. Sin ella, el dinero llega a la cuenta de la API key (pruebas). */
+      cuentaPeyId?: string | null;
     },
 ): Promise<CobroPey> {
   const expiracion = Math.max(360, Math.round(expiracionS ?? EXPIRACION_S));
@@ -90,7 +97,10 @@ export async function crearCobro(
 
   const metadata = { cobro_id: referencia };
   // numRef: 1 a 7 dígitos; los bancos lo muestran como "Referencia".
-  const ref = numRef && /^[0-9]{1,7}$/.test(numRef) ? { numRef } : {};
+  const ref = {
+    ...(numRef && /^[0-9]{1,7}$/.test(numRef) ? { numRef } : {}),
+    ...(cuentaPeyId ? { bankAccountId: cuentaPeyId } : {}),
+  };
   if (telefono) {
     const d = await llamarPey("POST", "/codi/pn", {
       amount: aPesos(monto_centavos),
@@ -140,6 +150,44 @@ export async function consultarPagos(pey_id: string): Promise<PagoConsultado[]> 
     .filter((t) => t.status === "PAID" && typeof t.id === "string")
     .map((t) => ({ transaccion: t.id as string, monto_centavos: aCentavos(t.amount) ?? 0 }))
     .filter((p) => p.monto_centavos > 0);
+}
+
+// ---------------------------------------------------------------- cuentas de las tiendas
+
+export type Entidad = "PERSON" | "BUSINESS";
+export type EstadoCuenta = "pendiente" | "procesando" | "activa" | "error";
+export interface CuentaPey {
+  pey_id: string;
+  estado: EstadoCuenta;
+  error: string | null;
+}
+
+const ESTADOS: Record<string, EstadoCuenta> = { PENDING: "pendiente", PROCESSING: "procesando", ACTIVE: "activa", ERROR: "error" };
+function cuentaDe(d: Record<string, unknown>): CuentaPey {
+  const estado = ESTADOS[String(d.codiStatus)];
+  if (typeof d.id !== "string" || !estado) throw new ErrorApi(502, "PEY_NO_RESPONDE", "Pey no pudo revisar la cuenta, intenta de nuevo.");
+  return { pey_id: d.id, estado, error: estado === "error" ? String(d.errorMessage ?? "El banco no aceptó la cuenta.").slice(0, 300) : null };
+}
+
+/** Registra la CLABE de una tienda para que reciba sus cobros. Banxico tarda hasta 5 días hábiles. */
+export async function registrarCuenta(
+  o: { clabe: string; titular: string; entidad: Entidad; alias: string; rfc?: string },
+): Promise<CuentaPey> {
+  if (modo === "simulado") return { pey_id: "simcta_" + crypto.randomUUID(), estado: "pendiente", error: null };
+  const d = await llamarPey("POST", "/bank-account", {
+    alias: o.alias, name: o.titular, clabe: o.clabe, entity: o.entidad, ...(o.rfc ? { taxId: o.rfc } : {}),
+  }, (status, tipo) =>
+    tipo === "INVALID_CLABE"
+      ? new ErrorApi(400, "CLABE_INVALIDA", "Pey no aceptó esa CLABE. Revisa los dígitos y que tu banco tenga CoDi.")
+      : status === 400
+      ? new ErrorApi(400, "ENTRADA_INVALIDA", "Pey no aceptó los datos de la cuenta. Revísalos e intenta de nuevo.")
+      : new ErrorApi(502, "PEY_NO_RESPONDE", "No se pudo registrar la cuenta, intenta de nuevo."));
+  return cuentaDe(d);
+}
+
+export async function consultarCuenta(pey_id: string): Promise<CuentaPey> {
+  if (modo === "simulado") return { pey_id, estado: "activa", error: null };
+  return cuentaDe(await llamarPey("GET", `/bank-account/${encodeURIComponent(pey_id)}`));
 }
 
 // ---------------------------------------------------------------- webhooks
