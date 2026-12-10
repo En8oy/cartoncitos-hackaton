@@ -2,6 +2,8 @@
 
 **Fiado claro, cobro con CoDi.** → https://cartoncitos.vinery.dev
 
+▶ **[Ver el video (1:39)](https://drive.google.com/file/d/1Xo3UUmMBsAUw3I7wgn7Zv5lavpp9CaW3/view?usp=sharing)**, con cobros CoDi reales de punta a punta.
+
 Fiado digital para tiendas de abarrotes y misceláneas, cobrado con CoDi a través de la API de Pey. Proyecto para el Hackatón México 2026 de Pey.
 
 **Qué hace:** el tendero anota lo que fía (la base de datos respeta el límite del nivel de cada cliente), le cobra con un QR de CoDi o con una solicitud de pago a su celular, y el saldo baja solo en la pantalla de la tienda y en el link personal del cliente cuando Pey confirma el pago. Al cliente le avisa por WhatsApp de cada fiado y de cada recibo, y el día que le toca pagar le manda solo el cobro CoDi a la app de su banco.
