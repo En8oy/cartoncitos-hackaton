@@ -1,0 +1,67 @@
+<template>
+<style>
+@font-face{font-family:'Archivo';src:url('assets/fonts/archivo.woff2') format('woff2');font-weight:400 900}
+@font-face{font-family:'Caveat';src:url('assets/fonts/caveat.woff2') format('woff2');font-weight:500 700}
+#root{position:absolute;inset:0;overflow:hidden;background:#121037;color:#daebf3;font-family:'Archivo',sans-serif}
+.aro{position:absolute;width:1180px;height:1180px;border-radius:50%;border:34px solid #d07b47;opacity:.16}
+.panel{position:absolute;overflow:hidden;border-radius:22px;background:#daebf3;outline:2px solid rgba(218,235,243,.22);box-shadow:0 30px 80px rgba(3,2,20,.55)}
+.z{position:absolute;inset:0}
+.panel video,.cel video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.cel{position:absolute;overflow:hidden;border-radius:46px;background:#05041c;border:8px solid #05041c;outline:3px solid #d07b47;box-shadow:0 30px 80px rgba(3,2,20,.6)}
+.txt{position:absolute;font-weight:800;font-size:50px;line-height:1.12;letter-spacing:-.015em;display:flex;align-items:center;gap:22px}
+.txt i{flex:none;width:22px;height:22px;background:#d07b47}
+.w{display:inline-block}.r{color:#f0a674}
+.chip{position:absolute;display:flex;align-items:center;justify-content:center;height:54px;padding:0 28px;border-radius:99px;font-weight:800;font-size:28px;white-space:nowrap}
+.chip.wa{background:#2f8f6b;color:#f0fdf7}.chip.bk{background:#d07b47;color:#121037}
+.burb{position:absolute;left:1010px;width:862px;padding:34px 40px 38px;border-radius:34px 34px 34px 10px;background:#daebf3;color:#121037;font-weight:600;font-size:42px;line-height:1.24;letter-spacing:-.01em;box-shadow:0 34px 90px rgba(3,2,20,.7)}
+.burb u{display:flex;align-items:center;gap:14px;text-decoration:none;font-weight:800;font-size:30px;color:#2f8f6b;margin-bottom:14px}
+.burb u::before{content:"";width:22px;height:22px;border-radius:50%;background:#2f8f6b}
+.burb strong{font-weight:900;background:#f6d9c4;border-radius:10px;padding:0 8px;margin:0 -3px}
+.gran{position:absolute;font-weight:900;letter-spacing:-.035em}
+.ondas{position:absolute;inset:0;width:1920px;height:1080px}.ondas circle{fill:none;stroke:#d07b47;stroke-width:26}
+.saldo{position:absolute;left:96px;top:600px;width:470px;height:262px;padding:26px 36px;border-radius:28px;background:#121037;border:4px solid #d07b47;box-shadow:0 30px 80px rgba(3,2,20,.7)}
+.saldo p{font-weight:800;font-size:34px;opacity:.8}.ven{height:150px;overflow:hidden;margin-top:6px}.ven span{display:block;height:150px;line-height:150px;font-weight:900;font-size:136px;letter-spacing:-.04em}.ven span+span{color:#f0a674}
+.hoja{position:absolute;left:1060px;top:130px;width:720px;height:820px;border-radius:10px;color:#22306b;font-family:'Caveat',cursive;background:repeating-linear-gradient(#fbf6e9 0 50px,#b9cfe0 50px 52px);box-shadow:0 40px 90px rgba(3,2,20,.6)}
+.margen{position:absolute;left:84px;top:0;bottom:0;width:3px;background:#e0869a}
+.tit{position:absolute;left:112px;top:44px;font-size:84px;font-weight:700;line-height:1}
+.fila{position:absolute;left:112px;width:560px;display:flex;align-items:baseline;gap:18px;font-size:52px;line-height:1;font-weight:700}
+.fila em{font-style:normal;font-weight:500;font-size:40px;opacity:.75;flex:1}
+.mancha{position:absolute;left:400px;top:380px;width:250px;height:250px;border-radius:50%;border:16px solid rgba(139,88,40,.38);background:rgba(139,88,40,.1)}
+</style>
+<div id="root" data-composition-id="s1-cuaderno" data-width="1920" data-height="1080">
+  <div id="s1-aro" class="aro" style="left:1150px;top:-380px"></div>
+  <div id="s1-hoja" class="hoja">
+    <div class="margen"></div>
+    <p class="tit">Fiado</p>
+    <div id="s1-f0" class="fila" style="top:196px"><span>Juan</span><em>refresco y pan</em><strong>85</strong></div>
+    <div id="s1-f1" class="fila" style="top:300px"><span>Lupe</span><em>leche, huevo</em><strong>120</strong></div>
+    <div id="s1-f2" class="fila" style="top:404px"><span>Doña Rosa</span><em>¿cuánto era?</em><strong>—</strong></div>
+    <div id="s1-f3" class="fila" style="top:508px"><span>Pedro</span><em>¿ya pagó?</em><strong>300</strong></div>
+    <div id="s1-f4" class="fila" style="top:612px"><span>El de la esquina</span><em>…</em><strong>50</strong></div>
+    <div id="s1-mancha" class="mancha"></div>
+  </div>
+  <div id="s1-t0" class="clip" data-start="0" data-duration="3.9" data-track-index="3"><h1 class="gran" style="left:120px;top:330px;width:900px;font-size:116px;line-height:.98"><span class="w">En</span> <span class="w">la</span> <span class="w">tiendita,</span> <br> <span class="w">el</span> <span class="w">fiado</span> <span class="w">vive</span> <span class="w">en</span> <br> <span class="w">un</span> <span class="w r">cuaderno.</span></h1></div>
+  <div id="s1-t1" class="clip" data-start="3.95" data-duration="1.0" data-track-index="3"><h1 class="gran" style="left:120px;top:330px;width:900px;font-size:116px;line-height:.98"><span class="w">Se</span> <span class="w r">pierde.</span></h1></div>
+  <div id="s1-t2" class="clip" data-start="4.97" data-duration="0.95" data-track-index="3"><h1 class="gran" style="left:120px;top:330px;width:900px;font-size:116px;line-height:.98"><span class="w">Se</span> <span class="w r">olvida.</span></h1></div>
+  <div id="s1-t3" class="clip" data-start="5.95" data-duration="2.05" data-track-index="3"><h1 class="gran" style="left:120px;top:330px;width:900px;font-size:116px;line-height:.98"><span class="w">Y</span> <span class="w">cobrar</span> <br> <span class="w r">da</span> <span class="w r">pena.</span></h1></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#s1-aro",{scale:.86},{scale:1.08,duration:8,ease:"none"},0);
+tl.fromTo("#s1-hoja",{y:60,rotation:4.5},{y:0,rotation:2.2,duration:.7,ease:"power3.out"},0);
+tl.fromTo("#s1-f0",{opacity:0,x:-30},{opacity:1,x:0,duration:.28,ease:"power2.out"},0.45);
+tl.fromTo("#s1-f1",{opacity:0,x:-30},{opacity:1,x:0,duration:.28,ease:"power2.out"},0.87);
+tl.fromTo("#s1-f2",{opacity:0,x:-30},{opacity:1,x:0,duration:.28,ease:"power2.out"},1.29);
+tl.fromTo("#s1-f3",{opacity:0,x:-30},{opacity:1,x:0,duration:.28,ease:"power2.out"},1.71);
+tl.fromTo("#s1-f4",{opacity:0,x:-30},{opacity:1,x:0,duration:.28,ease:"power2.out"},2.13);
+tl.to("#s1-hoja",{rotation:-5,x:70,y:30,duration:.5,ease:"back.out(1.6)"},3.95);
+tl.fromTo("#s1-mancha",{opacity:0,scale:.4},{opacity:1,scale:1,duration:.3,ease:"power3.out"},5);
+tl.to("#s1-f1",{opacity:.2,duration:.4},5.05);tl.to("#s1-f3",{opacity:.2,duration:.4},5.15);tl.to("#s1-f4",{opacity:.12,duration:.4},5.25);
+tl.to("#s1-hoja",{rotation:2,x:0,y:10,duration:1.6,ease:"power2.inOut"},5.9);
+tl.fromTo("#s1-t0 .w",{opacity:0,y:60},{opacity:1,y:0,duration:.32,ease:"power3.out",stagger:0.05},0);
+tl.fromTo("#s1-t1 .w",{opacity:0,y:60},{opacity:1,y:0,duration:.32,ease:"power3.out",stagger:0.05},3.95);
+tl.fromTo("#s1-t2 .w",{opacity:0,y:60},{opacity:1,y:0,duration:.32,ease:"power3.out",stagger:0.05},4.97);
+tl.fromTo("#s1-t3 .w",{opacity:0,y:60},{opacity:1,y:0,duration:.32,ease:"power3.out",stagger:0.05},5.95);
+window.__timelines["s1-cuaderno"] = tl;
+</script>
+</template>

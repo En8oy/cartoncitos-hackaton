@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+*.log
+.DS_Store
+
+# Grabaciones para el video del hackatón (pesadas, fuera de git)
+video/clips/
+video/pelicula/assets/media/
+video/pelicula/renders/
+video/pelicula/.hyperframes/
+video/pelicula/.media/
+video/pelicula/assets/audio/
+video/pelicula/.thumbnails/
+video/pelicula/.transcode-cache/
+video/pelicula/.waveform*/
+video/pelicula/AGENTS.md
+video/pelicula/CLAUDE.md

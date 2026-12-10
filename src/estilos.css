@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+/* Sin temas incluidos: solo el de la marca. */
+@plugin "daisyui" {
+  themes: false;
+}
+
+/* Tema daisyUI: todos los valores salen de las variables --marca-* que
+   define src/config/marca.js (inyectadas en index.html y al arrancar). */
+@plugin "daisyui/theme" {
+  name: "marca";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: var(--marca-fondo);
+  --color-base-200: var(--marca-superficie);
+  --color-base-300: var(--marca-borde);
+  --color-base-content: var(--marca-tinta);
+  --color-primary: var(--marca-primario);
+  --color-primary-content: var(--marca-primario-texto);
+  --color-secondary: var(--marca-secundario);
+  --color-secondary-content: var(--marca-secundario-texto);
+  --color-accent: var(--marca-acento);
+  --color-accent-content: var(--marca-acento-texto);
+  --color-neutral: var(--marca-neutro);
+  --color-neutral-content: var(--marca-neutro-texto);
+  --color-info: var(--marca-info);
+  --color-info-content: var(--marca-info-texto);
+  --color-success: var(--marca-exito);
+  --color-success-content: var(--marca-exito-texto);
+  --color-warning: var(--marca-alerta);
+  --color-warning-content: var(--marca-alerta-texto);
+  --color-error: var(--marca-error);
+  --color-error-content: var(--marca-error-texto);
+  --radius-selector: var(--marca-radio-selector);
+  --radius-field: var(--marca-radio-campo);
+  --radius-box: var(--marca-radio-caja);
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Utilidades de la marca para Tailwind (bg-tarjeta, text-tinta, font-titulo). */
+@theme inline {
+  --color-tarjeta: var(--marca-tarjeta);
+  --color-portada: var(--marca-portada);
+  --color-portada-texto: var(--marca-portada-texto);
+  --color-tinta: var(--marca-tinta);
+  --font-sans: var(--marca-fuente-base);
+  --font-titulo: var(--marca-fuente-titulo);
+}
+
+html,
+body {
+  font-family: var(--marca-fuente-base);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Tarjeta del cliente: superficie limpia, filas con divisor sutil. */
+.tarjeta {
+  background-color: var(--marca-tarjeta);
+  border: 1px solid var(--marca-borde);
+}
+
+.fila {
+  padding-block: 0.6rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--marca-borde) 80%, transparent);
+}
+.fila:last-child {
+  border-bottom: 0;
+}
+
+.monto {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Títulos gruesos y apretados, estilo cartel. */
+h1, h2, h3, .titulo {
+  font-family: var(--marca-fuente-titulo);
+  letter-spacing: -0.02em;
+}
+.titulo-cartel {
+  font-family: var(--marca-fuente-titulo);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+
+/* Diseño plano: sin sombras, las cajas se separan con un borde fino. */
+.rounded-box.bg-base-100,
+.stats,
+.card {
+  background-color: var(--marca-caja);
+  border: 1px solid var(--marca-caja-borde);
+}
+
+/* Botón de contorno para fondos de marca (portada, registro, entrar). */
+.btn-contorno-marca {
+  background: transparent;
+  color: var(--marca-portada-texto);
+  border: 2px solid var(--marca-secundario);
+  box-shadow: none;
+}
+.btn-contorno-marca:hover {
+  background: var(--marca-secundario);
+  color: var(--marca-secundario-texto);
+  border-color: var(--marca-secundario);
+}
+
+/* ---------- Transiciones (Vue <Transition> / <TransitionGroup>) ---------- */
+
+/* Cambio de pantalla */
+.pagina-enter-active,
+.pagina-leave-active {
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pagina-enter-from { opacity: 0; transform: translateY(10px); }
+.pagina-leave-to { opacity: 0; transform: translateY(-6px); }
+
+/* Filas que entran, salen o se reacomodan */
+.lista-enter-active,
+.lista-leave-active { transition: opacity 0.25s ease, transform 0.25s ease; }
+.lista-enter-from { opacity: 0; transform: translateX(-12px); }
+.lista-leave-to { opacity: 0; transform: translateX(12px); }
+.lista-move { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Tarjetas bento: aparecen escalonadas al abrir la pantalla */
+.bento > * { animation: bento-entra 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.bento > *:nth-child(2) { animation-delay: 0.04s; }
+.bento > *:nth-child(3) { animation-delay: 0.08s; }
+.bento > *:nth-child(4) { animation-delay: 0.12s; }
+.bento > *:nth-child(5) { animation-delay: 0.16s; }
+.bento > *:nth-child(6) { animation-delay: 0.2s; }
+.bento > *:nth-child(7) { animation-delay: 0.24s; }
+.bento > *:nth-child(n + 8) { animation-delay: 0.28s; }
+@keyframes bento-entra {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagina-enter-active, .pagina-leave-active,
+  .lista-enter-active, .lista-leave-active, .lista-move { transition: none; }
+  .bento > * { animation: none; }
+}
+
+/* Cifra protagonista (total por cobrar, saldo): se ajusta al ancho en celular */
+.cifra-grande { font-size: clamp(2.5rem, 13vw, 4.5rem); line-height: 1; overflow-wrap: anywhere; }
+@media (min-width: 768px) { .cifra-grande { font-size: clamp(3.5rem, 6.2vw, 6rem); } }
+
+/* Pantallas táctiles: ningún botón por debajo de 44 px de alto */
+@media (pointer: coarse) {
+  .btn { min-height: 2.75rem; }
+}
+
+/* ---------- Marcadores de Google Maps (contenido DOM de AdvancedMarkerElement) ---------- */
+/* El ancla del marcador es el centro de abajo: el pin apunta ahí y los puntos
+   se bajan medio alto para quedar centrados en la coordenada. */
+.pin-cartoncito {
+  width: 2rem;
+  height: 2.65rem;
+  cursor: pointer;
+}
+.pin-cartoncito svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.pin-cartoncito .pin-cuerpo { fill: var(--marca-secundario); stroke: var(--marca-portada); stroke-width: 1.5; }
+.pin-cartoncito .pin-ojo { fill: var(--marca-portada); }
+.pin-cartoncito.pin-activo { transform: scale(1.2); transform-origin: bottom center; }
+
+/* Punto pequeño y claro; el área táctil (1.75rem) es mayor que el punto. */
+.pin-directorio {
+  width: 1.75rem;
+  height: 1.75rem;
+  display: grid;
+  place-items: center;
+  transform: translateY(50%);
+  cursor: pointer;
+}
+.pin-directorio::after {
+  content: '';
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 999px;
+  background: var(--marca-portada-texto);
+  border: 2px solid var(--marca-portada);
+}
+.pin-directorio.pin-activo::after {
+  width: 1.1rem;
+  height: 1.1rem;
+  background: var(--marca-acento);
+}
+
+.pin-grupo {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  transform: translateY(50%);
+  background: var(--marca-portada-texto);
+  color: var(--marca-portada);
+  border: 2px solid var(--marca-portada);
+  font-family: var(--marca-fuente-titulo);
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}

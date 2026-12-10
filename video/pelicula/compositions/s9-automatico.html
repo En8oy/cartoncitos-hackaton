@@ -1,0 +1,47 @@
+<template>
+<style>
+@font-face{font-family:'Archivo';src:url('assets/fonts/archivo.woff2') format('woff2');font-weight:400 900}
+@font-face{font-family:'Caveat';src:url('assets/fonts/caveat.woff2') format('woff2');font-weight:500 700}
+#root{position:absolute;inset:0;overflow:hidden;background:#121037;color:#daebf3;font-family:'Archivo',sans-serif}
+.aro{position:absolute;width:1180px;height:1180px;border-radius:50%;border:34px solid #d07b47;opacity:.16}
+.panel{position:absolute;overflow:hidden;border-radius:22px;background:#daebf3;outline:2px solid rgba(218,235,243,.22);box-shadow:0 30px 80px rgba(3,2,20,.55)}
+.z{position:absolute;inset:0}
+.panel video,.cel video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.cel{position:absolute;overflow:hidden;border-radius:46px;background:#05041c;border:8px solid #05041c;outline:3px solid #d07b47;box-shadow:0 30px 80px rgba(3,2,20,.6)}
+.txt{position:absolute;font-weight:800;font-size:50px;line-height:1.12;letter-spacing:-.015em;display:flex;align-items:center;gap:22px}
+.txt i{flex:none;width:22px;height:22px;background:#d07b47}
+.w{display:inline-block}.r{color:#f0a674}
+.chip{position:absolute;display:flex;align-items:center;justify-content:center;height:54px;padding:0 28px;border-radius:99px;font-weight:800;font-size:28px;white-space:nowrap}
+.chip.wa{background:#2f8f6b;color:#f0fdf7}.chip.bk{background:#d07b47;color:#121037}
+.burb{position:absolute;left:1010px;width:862px;padding:34px 40px 38px;border-radius:34px 34px 34px 10px;background:#daebf3;color:#121037;font-weight:600;font-size:42px;line-height:1.24;letter-spacing:-.01em;box-shadow:0 34px 90px rgba(3,2,20,.7)}
+.burb u{display:flex;align-items:center;gap:14px;text-decoration:none;font-weight:800;font-size:30px;color:#2f8f6b;margin-bottom:14px}
+.burb u::before{content:"";width:22px;height:22px;border-radius:50%;background:#2f8f6b}
+.burb strong{font-weight:900;background:#f6d9c4;border-radius:10px;padding:0 8px;margin:0 -3px}
+.gran{position:absolute;font-weight:900;letter-spacing:-.035em}
+.ondas{position:absolute;inset:0;width:1920px;height:1080px}.ondas circle{fill:none;stroke:#d07b47;stroke-width:26}
+.saldo{position:absolute;left:96px;top:600px;width:470px;height:262px;padding:26px 36px;border-radius:28px;background:#121037;border:4px solid #d07b47;box-shadow:0 30px 80px rgba(3,2,20,.7)}
+.saldo p{font-weight:800;font-size:34px;opacity:.8}.ven{height:150px;overflow:hidden;margin-top:6px}.ven span{display:block;height:150px;line-height:150px;font-weight:900;font-size:136px;letter-spacing:-.04em}.ven span+span{color:#f0a674}
+</style>
+<div id="root" data-composition-id="s9-automatico" data-width="1920" data-height="1080">
+  <div id="s9-automatico-aro" class="aro" style="left:-560px;top:420px"></div>
+  <div id="s9-automatico-p" class="panel" style="left:200px;top:56px;width:1520px;height:855px"><div id="s9-automatico-z" class="z">
+      <video id="s9-automatico-v0" class="clip" src="assets/media/auto-ajustes.mp4" data-start="0" data-duration="3.6" data-track-index="1" muted playsinline></video>
+      <video id="s9-automatico-v1" class="clip" src="assets/media/auto-dia.mp4" data-start="3.6" data-duration="4.4" data-track-index="1" muted playsinline></video>
+  </div></div>
+  <div id="s9-automatico-t0" class="clip" data-start="0.3" data-duration="3.2" data-track-index="3"><div id="s9-automatico-t0-in" class="txt" style="left:200px;top:940px;width:1520px"><i id="s9-automatico-t0-q"></i><span><span class="w">El</span> <span class="w">día</span> <span class="w">que</span> <span class="w">le</span> <span class="w">toca</span> <span class="w">pagar,</span> <span class="w r">Cartoncitos</span> <span class="w r">cobra</span> <span class="w r">solo:</span></span></div></div>
+  <div id="s9-automatico-t1" class="clip" data-start="3.65" data-duration="4.35" data-track-index="3"><div id="s9-automatico-t1-in" class="txt" style="left:200px;top:940px;width:1520px"><i id="s9-automatico-t1-q"></i><span><span class="w">un</span> <span class="w">WhatsApp</span> <span class="w">y</span> <span class="w">el</span> <span class="w r">cobro</span> <span class="w r">CoDi</span> <span class="w">en</span> <span class="w">la</span> <span class="w">app</span> <span class="w">de</span> <span class="w">su</span> <span class="w">banco.</span></span></div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#s9-automatico-aro",{scale:.86},{scale:1.08,duration:8,ease:"none"},0);
+tl.fromTo("#s9-automatico-p",{y:90,scale:.92},{y:0,scale:1,duration:.6,ease:"power3.out"},0);
+tl.to("#s9-automatico-z",{scale:1.55,x:418.0,y:53.0,duration:0.9,ease:"power3.inOut"},0.5);
+tl.to("#s9-automatico-z",{scale:1,x:-0.0,y:-0.0,duration:0.5,ease:"power3.inOut"},3.1);
+tl.to("#s9-automatico-z",{scale:1.5,x:-380.0,y:102.6,duration:0.8,ease:"power3.inOut"},4.6);
+tl.fromTo("#s9-automatico-t0-q",{scale:0,rotation:-90},{scale:1,rotation:0,duration:.35,ease:"back.out(2)"},0.3);
+tl.fromTo("#s9-automatico-t0 .w",{opacity:0,y:34},{opacity:1,y:0,duration:.32,ease:"power3.out",stagger:0.035},0.3);
+tl.fromTo("#s9-automatico-t1-q",{scale:0,rotation:-90},{scale:1,rotation:0,duration:.35,ease:"back.out(2)"},3.65);
+tl.fromTo("#s9-automatico-t1 .w",{opacity:0,y:34},{opacity:1,y:0,duration:.32,ease:"power3.out",stagger:0.035},3.65);
+window.__timelines["s9-automatico"] = tl;
+</script>
+</template>

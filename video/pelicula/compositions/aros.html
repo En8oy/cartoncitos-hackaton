@@ -1,0 +1,77 @@
+<template>
+<style>#root{position:absolute;inset:0}#svg-aros{position:absolute;inset:0;width:1920px;height:1080px}</style>
+<div id="root" data-composition-id="aros" data-width="1920" data-height="1080">
+<svg id="svg-aros" viewBox="0 0 1920 1080" data-layout-ignore>
+<defs><mask id="hoyo" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><rect width="1920" height="1080" fill="#fff"/><circle id="hc" r="0" fill="#000"/></mask></defs>
+<circle id="a1" r="0" fill="#d07b47"/><circle id="a2" r="0" fill="#121037"/>
+<rect id="tapa" width="1920" height="1080" fill="#121037" mask="url(#hoyo)" opacity="0"/><circle id="an" r="0" fill="none" stroke="#d07b47" stroke-width="44" opacity="0"/>
+</svg></div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.set(["#a1","#a2","#hc","#an"],{attr:{cx:1420,cy:540}},7.600);
+tl.fromTo("#a1",{attr:{r:0}},{attr:{r:1540},duration:.36,ease:"power2.in",immediateRender:false},7.620);
+tl.fromTo("#a2",{attr:{r:0}},{attr:{r:1540},duration:.28,ease:"power2.in",immediateRender:false},7.720);
+tl.set(["#a1","#a2"],{attr:{r:0}},8.001);tl.set(["#tapa","#an"],{opacity:1},8.001);
+tl.fromTo("#hc",{attr:{r:0}},{attr:{r:1540},duration:.5,ease:"power2.out",immediateRender:false},8.001);
+tl.fromTo("#an",{attr:{r:0}},{attr:{r:1570},duration:.5,ease:"power2.out",immediateRender:false},8.001);
+tl.set(["#tapa","#an"],{opacity:0},8.505);
+tl.set(["#a1","#a2","#hc","#an"],{attr:{cx:960,cy:480}},10.600);
+tl.fromTo("#a1",{attr:{r:0}},{attr:{r:1153},duration:.36,ease:"power2.in",immediateRender:false},10.620);
+tl.fromTo("#a2",{attr:{r:0}},{attr:{r:1153},duration:.28,ease:"power2.in",immediateRender:false},10.720);
+tl.set(["#a1","#a2"],{attr:{r:0}},11.001);tl.set(["#tapa","#an"],{opacity:1},11.001);
+tl.fromTo("#hc",{attr:{r:0}},{attr:{r:1153},duration:.5,ease:"power2.out",immediateRender:false},11.001);
+tl.fromTo("#an",{attr:{r:0}},{attr:{r:1183},duration:.5,ease:"power2.out",immediateRender:false},11.001);
+tl.set(["#tapa","#an"],{opacity:0},11.505);
+tl.set(["#a1","#a2","#hc","#an"],{attr:{cx:1500,cy:300}},16.600);
+tl.fromTo("#a1",{attr:{r:0}},{attr:{r:1711},duration:.36,ease:"power2.in",immediateRender:false},16.620);
+tl.fromTo("#a2",{attr:{r:0}},{attr:{r:1711},duration:.28,ease:"power2.in",immediateRender:false},16.720);
+tl.set(["#a1","#a2"],{attr:{r:0}},17.001);tl.set(["#tapa","#an"],{opacity:1},17.001);
+tl.fromTo("#hc",{attr:{r:0}},{attr:{r:1711},duration:.5,ease:"power2.out",immediateRender:false},17.001);
+tl.fromTo("#an",{attr:{r:0}},{attr:{r:1741},duration:.5,ease:"power2.out",immediateRender:false},17.001);
+tl.set(["#tapa","#an"],{opacity:0},17.505);
+tl.set(["#a1","#a2","#hc","#an"],{attr:{cx:1610,cy:540}},32.600);
+tl.fromTo("#a1",{attr:{r:0}},{attr:{r:1719},duration:.36,ease:"power2.in",immediateRender:false},32.620);
+tl.fromTo("#a2",{attr:{r:0}},{attr:{r:1719},duration:.28,ease:"power2.in",immediateRender:false},32.720);
+tl.set(["#a1","#a2"],{attr:{r:0}},33.001);tl.set(["#tapa","#an"],{opacity:1},33.001);
+tl.fromTo("#hc",{attr:{r:0}},{attr:{r:1719},duration:.5,ease:"power2.out",immediateRender:false},33.001);
+tl.fromTo("#an",{attr:{r:0}},{attr:{r:1749},duration:.5,ease:"power2.out",immediateRender:false},33.001);
+tl.set(["#tapa","#an"],{opacity:0},33.505);
+tl.set(["#a1","#a2","#hc","#an"],{attr:{cx:960,cy:520}},45.600);
+tl.fromTo("#a1",{attr:{r:0}},{attr:{r:1132},duration:.36,ease:"power2.in",immediateRender:false},45.620);
+tl.fromTo("#a2",{attr:{r:0}},{attr:{r:1132},duration:.28,ease:"power2.in",immediateRender:false},45.720);
+tl.set(["#a1","#a2"],{attr:{r:0}},46.001);tl.set(["#tapa","#an"],{opacity:1},46.001);
+tl.fromTo("#hc",{attr:{r:0}},{attr:{r:1132},duration:.5,ease:"power2.out",immediateRender:false},46.001);
+tl.fromTo("#an",{attr:{r:0}},{attr:{r:1162},duration:.5,ease:"power2.out",immediateRender:false},46.001);
+tl.set(["#tapa","#an"],{opacity:0},46.505);
+tl.set(["#a1","#a2","#hc","#an"],{attr:{cx:1610,cy:560}},65.100);
+tl.fromTo("#a1",{attr:{r:0}},{attr:{r:1725},duration:.36,ease:"power2.in",immediateRender:false},65.120);
+tl.fromTo("#a2",{attr:{r:0}},{attr:{r:1725},duration:.28,ease:"power2.in",immediateRender:false},65.220);
+tl.set(["#a1","#a2"],{attr:{r:0}},65.501);tl.set(["#tapa","#an"],{opacity:1},65.501);
+tl.fromTo("#hc",{attr:{r:0}},{attr:{r:1725},duration:.5,ease:"power2.out",immediateRender:false},65.501);
+tl.fromTo("#an",{attr:{r:0}},{attr:{r:1755},duration:.5,ease:"power2.out",immediateRender:false},65.501);
+tl.set(["#tapa","#an"],{opacity:0},66.005);
+tl.set(["#a1","#a2","#hc","#an"],{attr:{cx:716,cy:460}},72.100);
+tl.fromTo("#a1",{attr:{r:0}},{attr:{r:1375},duration:.36,ease:"power2.in",immediateRender:false},72.120);
+tl.fromTo("#a2",{attr:{r:0}},{attr:{r:1375},duration:.28,ease:"power2.in",immediateRender:false},72.220);
+tl.set(["#a1","#a2"],{attr:{r:0}},72.501);tl.set(["#tapa","#an"],{opacity:1},72.501);
+tl.fromTo("#hc",{attr:{r:0}},{attr:{r:1375},duration:.5,ease:"power2.out",immediateRender:false},72.501);
+tl.fromTo("#an",{attr:{r:0}},{attr:{r:1405},duration:.5,ease:"power2.out",immediateRender:false},72.501);
+tl.set(["#tapa","#an"],{opacity:0},73.005);
+tl.set(["#a1","#a2","#hc","#an"],{attr:{cx:1525,cy:540}},83.100);
+tl.fromTo("#a1",{attr:{r:0}},{attr:{r:1638},duration:.36,ease:"power2.in",immediateRender:false},83.120);
+tl.fromTo("#a2",{attr:{r:0}},{attr:{r:1638},duration:.28,ease:"power2.in",immediateRender:false},83.220);
+tl.set(["#a1","#a2"],{attr:{r:0}},83.501);tl.set(["#tapa","#an"],{opacity:1},83.501);
+tl.fromTo("#hc",{attr:{r:0}},{attr:{r:1638},duration:.5,ease:"power2.out",immediateRender:false},83.501);
+tl.fromTo("#an",{attr:{r:0}},{attr:{r:1668},duration:.5,ease:"power2.out",immediateRender:false},83.501);
+tl.set(["#tapa","#an"],{opacity:0},84.005);
+tl.set(["#a1","#a2","#hc","#an"],{attr:{cx:960,cy:540}},91.100);
+tl.fromTo("#a1",{attr:{r:0}},{attr:{r:1122},duration:.36,ease:"power2.in",immediateRender:false},91.120);
+tl.fromTo("#a2",{attr:{r:0}},{attr:{r:1122},duration:.28,ease:"power2.in",immediateRender:false},91.220);
+tl.set(["#a1","#a2"],{attr:{r:0}},91.501);tl.set(["#tapa","#an"],{opacity:1},91.501);
+tl.fromTo("#hc",{attr:{r:0}},{attr:{r:1122},duration:.5,ease:"power2.out",immediateRender:false},91.501);
+tl.fromTo("#an",{attr:{r:0}},{attr:{r:1152},duration:.5,ease:"power2.out",immediateRender:false},91.501);
+tl.set(["#tapa","#an"],{opacity:0},92.005);
+
+window.__timelines["aros"] = tl;
+</script>
+</template>
