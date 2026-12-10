@@ -86,6 +86,8 @@ export interface CartoncitoPublico {
   cobro_en_curso: CobroPublico | null
   movimientos: MovimientoPublico[]
   puede_simular: boolean
+  /** false = la tienda aún no activa su cuenta: no se ofrece abonar. */
+  pagos_activos?: boolean
   consentimiento?: Consentimiento
   cobro?: CobroPublico
 }

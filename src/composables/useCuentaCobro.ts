@@ -27,7 +27,10 @@ export function useCuentaCobro() {
     deTienda = id
   }
 
-  /** Ya se sabe que los cobros NO llegan a la tienda. Mientras carga es false. */
-  const enPruebas = computed(() => !!datos.value && deTienda === sesion.tienda?.id && !datos.value.activa)
-  return { datos, cargar, registrar, enPruebas }
+  const listo = () => !!datos.value && deTienda === sesion.tienda?.id
+  /** La tienda no puede cobrar porque su cuenta no está activa. Mientras carga es false. */
+  const sinCuenta = computed(() => listo() && !datos.value!.es_demo && !datos.value!.activa)
+  /** Tienda demo: se cobra de verdad, pero a la cuenta de pruebas. */
+  const enPruebas = computed(() => listo() && datos.value!.es_demo)
+  return { datos, cargar, registrar, sinCuenta, enPruebas }
 }

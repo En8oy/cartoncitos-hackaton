@@ -9,6 +9,7 @@ import { manejar, ok, ErrorApi } from "../_shared/respuestas.ts";
 import { leerJson, exigirUuid } from "../_shared/validacion.ts";
 import { adminClient, tiendaDeSesion } from "../_shared/supabase.ts";
 import * as mensajes from "../_shared/mensajes.ts";
+import { cuentaParaCobrar } from "../_shared/cuentas.ts";
 
 const VIGENCIA_MS = 10 * 60 * 1000;
 const MAX_INTENTOS = 5;
@@ -131,13 +132,14 @@ async function mandarCartoncito(
 ): Promise<boolean> {
   try {
     const { data: s, error } = await db.from("saldos_clientes")
-      .select("nombre, telefono, token_publico, whatsapp_permitido").eq("cliente_id", clienteId).maybeSingle();
+      .select("tienda_id, nombre, telefono, token_publico, whatsapp_permitido").eq("cliente_id", clienteId).maybeSingle();
     if (error) throw error;
     if (!s?.whatsapp_permitido || !mensajes.puedeRecibir(s.telefono, esDemo)) return false;
     const url = `${(Deno.env.get("APP_URL") ?? "").replace(/\/$/, "")}/c/${s.token_publico}`;
+    const { puede } = await cuentaParaCobrar(db, s.tienda_id);
     await mensajes.enviarMensaje(s.telefono,
       `${tienda}: Listo ${s.nombre.trim().split(/\s+/)[0]}, tu número quedó confirmado. ` +
-      `Este es tu cartoncito: ${url} Ahí ves lo que debes y abonas con CoDi.`);
+      `Este es tu cartoncito: ${url} Ahí ves lo que debes${puede ? " y abonas con CoDi" : ""}.`);
     return true;
   } catch (e) {
     console.error("no se pudo mandar el cartoncito", clienteId, e);

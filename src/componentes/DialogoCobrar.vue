@@ -28,7 +28,7 @@ const emit = defineEmits<{
 }>()
 
 const dlg = ref<HTMLDialogElement | null>(null)
-const { enPruebas, cargar: cargarCuenta } = useCuentaCobro()
+const { datos: cuenta, enPruebas, sinCuenta, cargar: cargarCuenta } = useCuentaCobro()
 const paso = ref<Paso>('elegir')
 const clientes = ref<ClienteSaldo[]>([])
 const cargandoLista = ref(false)
@@ -91,7 +91,7 @@ async function abrir(clienteId: string | null = null) {
   fijo.value = !!clienteId
   paso.value = clienteId ? 'monto' : 'elegir'
   dlg.value?.showModal()
-  cargarCuenta(true).catch(() => {}) // solo decide el aviso; cobrar no depende de esto
+  cargarCuenta(true).catch(() => {}) // solo decide qué se muestra; el servidor valida al cobrar
   try {
     if (clienteId) {
       const c = (await consulta(
@@ -227,8 +227,22 @@ defineExpose({ abrir })
         <button class="btn btn-ghost btn-sm btn-circle" aria-label="Cerrar" @click="dlg?.close()">✕</button>
       </div>
 
+      <!-- Sin cuenta activa no se cobra -->
+      <div v-if="sinCuenta && paso !== 'qr' && paso !== 'pagado'" class="flex flex-col gap-4">
+        <h3 class="titulo-cartel text-3xl">{{ cuenta?.en_tramite ? 'Tu cuenta está en revisión' : 'Activa tu cuenta para cobrar' }}</h3>
+        <p>
+          {{ cuenta?.en_tramite
+            ? 'Banco de México la está dando de alta en CoDi. Tarda hasta 5 días hábiles y se activa sola.'
+            : 'Dinos en qué cuenta quieres recibir tus pagos. El dinero te llega directo del banco de tu cliente.' }}
+          Mientras, puedes seguir anotando lo que fías.
+        </p>
+        <RouterLink :to="{ name: 'ajustes', hash: '#cuenta-cobro' }" class="btn btn-secondary btn-lg" @click="dlg?.close()">
+          {{ cuenta?.en_tramite ? 'Ver mi cuenta' : 'Agregar mi cuenta' }}
+        </RouterLink>
+      </div>
+
       <!-- Paso 1: elegir deudor -->
-      <template v-if="paso === 'elegir'">
+      <template v-else-if="paso === 'elegir'">
         <h3 class="titulo-cartel text-3xl">¿A quién le cobras?</h3>
         <CampoMarca v-model="busqueda" etiqueta="Buscar cliente" type="search" placeholder="Nombre o teléfono" autofocus />
         <div v-if="cargandoLista" class="py-6 text-center"><span class="loading loading-spinner"></span></div>
@@ -252,7 +266,7 @@ defineExpose({ abrir })
       </template>
 
       <!-- Encabezado del cliente (pasos 2 a 4) -->
-      <div v-if="cliente && paso !== 'elegir'" class="flex items-center gap-3 rounded-box bg-portada p-4 text-portada-texto">
+      <div v-if="cliente && paso !== 'elegir' && !(sinCuenta && paso === 'monto')" class="flex items-center gap-3 rounded-box bg-portada p-4 text-portada-texto">
         <span class="avatar-ini avatar-claro">{{ iniciales(cliente.nombre) }}</span>
         <div class="min-w-0 flex-1">
           <p class="titulo truncate text-xl font-extrabold">{{ cliente.nombre }}</p>
@@ -262,7 +276,7 @@ defineExpose({ abrir })
       </div>
 
       <!-- Paso 2: monto -->
-      <form v-if="paso === 'monto'" class="flex flex-col gap-5" @submit.prevent="generar()">
+      <form v-if="paso === 'monto' && !sinCuenta" class="flex flex-col gap-5" @submit.prevent="generar()">
         <CampoMonto v-model="monto" etiqueta="¿Cuánto va a abonar?" :ayuda="`Puede ser todo o una parte, desde $0.01.`" />
         <Aviso :texto="error" />
         <div class="grid gap-2 sm:grid-cols-2">
@@ -276,7 +290,7 @@ defineExpose({ abrir })
           </button>
         </div>
         <p v-if="enPruebas" class="rounded-box border-2 border-secondary p-3 text-sm">
-          <b>Modo de prueba:</b> este dinero llega a la cuenta de pruebas de Pey, no a tu tienda, y no se devuelve.
+          <b>Tienda demo:</b> el cobro es real, llega a la cuenta de pruebas de Pey y no se devuelve.
           <RouterLink :to="{ name: 'ajustes', hash: '#cuenta-cobro' }" class="font-bold underline underline-offset-2" @click="dlg?.close()">Ver mi cuenta</RouterLink>
         </p>
         <p class="text-xs opacity-65">"Enviar a su celular" le manda la solicitud de pago a la app de su banco; su número debe estar registrado en CoDi.</p>

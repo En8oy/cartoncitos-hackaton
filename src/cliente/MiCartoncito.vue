@@ -223,6 +223,11 @@ const concepto: Record<TipoMovimiento, string> = { fiado: 'Fiado', abono: 'Abono
             </ol>
           </section>
 
+          <p v-else-if="saldo >= 1 && datos?.pagos_activos === false" key="sin-pagos" class="rounded-box border-2 border-base-300 bg-base-100 p-5 text-center">
+            <b>Muy pronto podrás abonar aquí.</b><br />
+            <span class="text-sm opacity-75">Tu tienda está activando sus pagos con CoDi. Mientras, aquí ves tu cuenta al día.</span>
+          </p>
+
           <button v-else-if="saldo >= 1" key="abonar" class="btn btn-secondary btn-lg h-16 w-full text-lg" @click="abrirAbonar">
             Abonar con CoDi
           </button>

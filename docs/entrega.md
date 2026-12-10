@@ -28,7 +28,7 @@ Cartoncitos no presta dinero: registra la venta de mercancía a crédito de la t
 - Pey no tiene entorno de pruebas: el demo cobra montos reales pequeños en producción.
 - Los mensajes (código, avisos de fiado, recordatorios y recibos) salen por WhatsApp con OpenWA, una pasarela propia y no oficial; si falla, salen por SMS desde un celular Android con httpSMS. Para uso comercial se pasaría a la API oficial de WhatsApp Business. La tienda demo no manda mensajes, para no escribirle a desconocidos.
 - El pase de Google Wallet funciona en el modo demo de Google: solo lo pueden guardar las cuentas registradas como de prueba. 
-- Cada tienda recibe en su propia cuenta, pero Banxico tarda hasta 5 días hábiles en activarla. Mientras tanto, y siempre en la tienda demo, los cobros llegan a la cuenta de pruebas de Pey y no se devuelven; la app lo avisa antes de cobrar.
+- Cada tienda recibe en su propia cuenta, pero Banxico tarda hasta 5 días hábiles en activarla. Mientras tanto la tienda puede fiar, pero no cobrar. La tienda demo cobra en la cuenta de pruebas de Pey, y ese dinero no se devuelve.
 - No se verifica que quien registra una tienda sea su dueño.
 
 ## Cómo probarlo
@@ -54,7 +54,7 @@ Entras a la tienda de prueba **Abarrotes La Esquina**, con 8 clientes en distint
 
 **5. Mira la cuenta como la ve el cliente (1 min).** En la ficha del cliente, en **Su cartoncito**, toca **Copiar link** y ábrelo en otra ventana o en tu celular. Es la página del cliente, sin contraseña: saldo, movimientos, la frecuencia con la que quiere pagar y su permiso para recibir mensajes. Desde ahí también puede **abonar**, con QR o al celular. Si la dejas abierta junto a la tienda mientras pagas, verás que el saldo baja en las dos pantallas a la vez.
 
-**6. Recordatorios y cobro automático (1 min).** En **Ajustes** está la sección de recordatorios. **"Simular día de pago"** hace que hoy le toque pagar a todos los que deben, y **"Enviar los de hoy ahora"** corre lo que normalmente pasa cada mañana. A los clientes con teléfono verificado les manda un WhatsApp y un Mensaje de Cobro CoDi a su celular por lo que debían pagar a hoy. El historial muestra qué salió y en qué estado quedó. La tienda demo no manda mensajes ni cobros automáticos, para no escribirle a desconocidos. Para recibirlos, toca **Registrar mi tienda** y date de alta como cliente con tu número; también se ven completos en el video.
+**6. Recordatorios y cobro automático (1 min).** En **Ajustes** está la sección de recordatorios. **"Simular día de pago"** hace que hoy le toque pagar a todos los que deben, y **"Enviar los de hoy ahora"** corre lo que normalmente pasa cada mañana. A los clientes con teléfono verificado les manda un WhatsApp y un Mensaje de Cobro CoDi a su celular por lo que debían pagar a hoy. El historial muestra qué salió y en qué estado quedó. La tienda demo no manda mensajes ni cobros automáticos, para no escribirle a desconocidos. Para recibir los WhatsApp, toca **Registrar mi tienda** y date de alta como cliente con tu número. Una tienda nueva puede fiar desde el primer minuto, pero cobra hasta que Banxico activa su cuenta (hasta 5 días hábiles): por eso los cobros se prueban en el demo, y el video los muestra completos.
 
 **7. Google Wallet.** Google solo deja guardar el pase a cuentas de prueba mientras aprueba la nuestra. Los datos de la cuenta para el jurado van en el portal de la entrega; en el video se ve completo.
 

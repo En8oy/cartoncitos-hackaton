@@ -91,7 +91,9 @@ async function guardar() {
 
       <Aviso
         v-else tipo="warning" class="mt-4"
-        texto="Modo de prueba: lo que cobres con CoDi llega a la cuenta de pruebas de Pey, no a ti, y no se devuelve. Agrega tu cuenta para recibir tu dinero."
+        :texto="datos.en_tramite
+          ? 'Podrás cobrar en cuanto se active. Mientras, sigue anotando lo que fías.'
+          : 'Agrega la cuenta donde quieres recibir tus pagos. Hasta que se active puedes anotar fiados, pero no cobrar.'"
       />
 
       <div v-if="datos.en_tramite" class="mt-4 rounded-box bg-base-200 p-4">
@@ -99,7 +101,7 @@ async function guardar() {
           <span class="badge badge-accent font-bold">En revisión</span>
           <p><b>{{ cuentaTexto(datos.en_tramite) }}</b> · {{ datos.en_tramite.titular }}</p>
         </div>
-        <p class="mt-2 text-sm opacity-75">Banco de México la está dando de alta en CoDi. Tarda hasta 5 días hábiles y se activa sola.</p>
+        <p class="mt-2 text-sm opacity-75">Banco de México la está dando de alta en CoDi. Tarda hasta 5 días hábiles. La revisamos todos los días y se activa sola.</p>
         <button type="button" class="btn btn-sm btn-ghost mt-2" :disabled="cargando" @click="refrescar">Revisar ahora</button>
       </div>
 

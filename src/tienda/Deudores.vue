@@ -17,7 +17,19 @@ import { useCuentaCobro } from '../composables/useCuentaCobro'
 const sesion = useSesion()
 const abrirFiar = inject<(id?: string | null) => void>('abrirFiar', () => {})
 const abrirCobrar = inject<(id?: string | null) => void>('abrirCobrar', () => {})
-const { datos: cuenta, enPruebas, cargar: cargarCuenta } = useCuentaCobro()
+const { datos: cuenta, sinCuenta, cargar: cargarCuenta } = useCuentaCobro()
+const revisando = ref(false)
+const revisada = ref(false) // se revisó y no cambió: el botón lo dice unos segundos
+async function revisarCuenta() {
+  revisando.value = true
+  try {
+    await cargarCuenta(true)
+    revisada.value = true
+    setTimeout(() => (revisada.value = false), 4000)
+  } catch { /* sin conexión: se queda el último estado */ } finally {
+    revisando.value = false
+  }
+}
 const { clientes, filtrados, busqueda, totalPorCobrar, cobrarHoy, vencidos, cargando, error, cargar } = useDeudores()
 
 const wa = (c: SaldoCliente) =>
@@ -87,14 +99,20 @@ const uso = (c: SaldoCliente) => {
 <template>
   <div class="py-8">
     <Aviso :texto="error" :reintentar="recargar" class="mb-5" />
-    <RouterLink
-      v-if="enPruebas && !sesion.esDemo" :to="{ name: 'ajustes', hash: '#cuenta-cobro' }"
-      class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-box border-2 border-secondary bg-base-100 px-5 py-3"
-    >
-      <span v-if="cuenta?.en_tramite"><b>Tu cuenta está en revisión.</b> Mientras se activa, lo que cobres llega a la cuenta de pruebas, no a ti.</span>
-      <span v-else><b>Agrega tu cuenta para recibir tu dinero.</b> Por ahora lo que cobres llega a la cuenta de pruebas, no a ti.</span>
-      <span class="font-bold underline underline-offset-2">{{ cuenta?.en_tramite ? 'Ver estado' : 'Agregar cuenta' }}</span>
-    </RouterLink>
+    <div v-if="sinCuenta" class="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-box border-2 border-secondary p-5">
+      <div class="min-w-0 flex-1 basis-72">
+        <p class="titulo text-xl font-extrabold">{{ cuenta?.en_tramite ? 'Tu cuenta está en revisión' : 'Activa tu cuenta para recibir tus pagos' }}</p>
+        <p class="mt-1 text-sm opacity-75">
+          {{ cuenta?.en_tramite
+            ? 'Tarda hasta 5 días hábiles. La revisamos todos los días; mientras, sigue anotando lo que fías.'
+            : 'Ya puedes anotar lo que fías. Para cobrar con CoDi, dinos en qué cuenta quieres el dinero.' }}
+        </p>
+      </div>
+      <button v-if="cuenta?.en_tramite" type="button" class="btn btn-secondary" :disabled="revisando" @click="revisarCuenta">
+        <span v-if="revisando" class="loading loading-spinner loading-sm"></span>{{ revisada ? 'Sigue en revisión' : 'Revisar ahora' }}
+      </button>
+      <RouterLink v-else :to="{ name: 'ajustes', hash: '#cuenta-cobro' }" class="btn btn-secondary">Agregar mi cuenta</RouterLink>
+    </div>
 
     <div class="bento">
       <!-- 1. Por cobrar (grande) -->
@@ -130,7 +148,7 @@ const uso = (c: SaldoCliente) => {
           </span>
           <span class="accion-texto">
             <span class="titulo-cartel block text-3xl md:text-4xl">Cobrar con CoDi</span>
-            <span class="mt-1 block text-sm opacity-85">Busca al cliente y enséñale el QR o mándalo a su celular.</span>
+            <span class="mt-1 block text-sm opacity-85">{{ sinCuenta ? 'Se activa cuando tu cuenta esté lista.' : 'Busca al cliente y enséñale el QR o mándalo a su celular.' }}</span>
           </span>
           <span class="accion-flecha" aria-hidden="true">→</span>
         </button>

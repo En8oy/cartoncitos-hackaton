@@ -11,7 +11,7 @@ import { adminClient, tiendaDeSesion } from "../_shared/supabase.ts";
 import * as mensajes from "../_shared/mensajes.ts";
 import { pesos } from "../_shared/validacion.ts";
 import { emitirCobro } from "../_shared/cobros.ts";
-import { cuentaActiva } from "../_shared/cuentas.ts";
+import { cuentaParaCobrar, sincronizarPendientes } from "../_shared/cuentas.ts";
 import type { CobroRow } from "../_shared/supabase.ts";
 
 interface Candidato {
@@ -37,7 +37,7 @@ const VIGENCIA_AUTOMATICO_S = 3600;
 const horaMx = (iso: string) =>
   new Date(iso).toLocaleTimeString("es-MX", { timeZone: "America/Mexico_City", hour: "2-digit", minute: "2-digit", hour12: false });
 
-function mensaje(c: Candidato, cobro?: CobroRow | null): string {
+function mensaje(c: Candidato, cobro: CobroRow | null | undefined, puedePagar: boolean): string {
   const url = `${(Deno.env.get("APP_URL") ?? "").replace(/\/$/, "")}/c/${c.token_publico}`;
   const nombre = c.nombre.trim().split(/\s+/)[0];
   const cuando = c.tipo === "previo"
@@ -51,13 +51,18 @@ function mensaje(c: Candidato, cobro?: CobroRow | null): string {
       `a la app de tu banco; apruébalo${hasta}. Tu cuenta: ${url} Para no recibir más, responde BAJA.`;
   }
   return `${c.tienda_nombre}: Hola ${nombre}, ${cuando}. Debes ${pesos(c.saldo_centavos)}. ` +
-    `Abona con CoDi aquí: ${url} Para no recibir más, responde BAJA.`;
+    `${puedePagar ? "Abona con CoDi aquí" : "Tu cuenta"}: ${url} Para no recibir más, responde BAJA.`;
 }
 
 Deno.serve(manejar(async (req) => {
   const secreto = Deno.env.get("RECORDATORIOS_SECRETO") ?? "";
   const porCron = !!secreto && req.headers.get("x-recordatorios-secreto") === secreto;
   const body = await leerJson(req).catch(() => ({} as Record<string, unknown>));
+
+  // Revisión diaria de las cuentas de cobro en trámite (antes que los mensajes: no depende de ellos).
+  if (porCron && body.prueba === undefined) {
+    await sincronizarPendientes(adminClient()).then((r) => console.log("cuentas de cobro", JSON.stringify(r)), (e) => console.error("cuentas de cobro", e));
+  }
 
   if (!mensajes.configurado()) {
     throw new ErrorApi(501, "SMS_PENDIENTE", "Los mensajes todavía no están configurados.");
@@ -95,12 +100,13 @@ Deno.serve(manejar(async (req) => {
       if (eIns.code === "23505") continue;
       throw eIns;
     }
-    // El disparo diario no cobra si el dinero no le llegaría a la tienda (cuenta de pruebas).
-    const cobro = porCron && !(await cuentaActiva(db, c.tienda_id)) ? null : await cobroAutomatico(db, c, fila!.id);
+    // Sin cuenta activa la tienda no puede cobrar: el mensaje recuerda la deuda, sin pedir el pago.
+    const { puede } = await cuentaParaCobrar(db, c.tienda_id);
+    const cobro = puede ? await cobroAutomatico(db, c, fila!.id) : null;
     if (cobro === undefined) resumen.cobros_fallidos++;
     else if (cobro) resumen.cobros_enviados++;
     try {
-      const r = await mensajes.enviarMensaje(c.telefono, mensaje(c, cobro), fila!.id);
+      const r = await mensajes.enviarMensaje(c.telefono, mensaje(c, cobro, puede), fila!.id);
       await db.from("recordatorios").update({ estado: "enviado", canal: r.canal, proveedor_id: r.id, actualizado_at: new Date().toISOString() })
         .eq("id", fila!.id);
       resumen.enviados++;

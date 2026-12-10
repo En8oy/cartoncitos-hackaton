@@ -6,7 +6,7 @@ import { ErrorApi } from "./respuestas.ts";
 import { pesos } from "./validacion.ts";
 import type { CobroRow } from "./supabase.ts";
 import * as pey from "./pey.ts";
-import { cuentaActiva } from "./cuentas.ts";
+import { cuentaParaCobrar } from "./cuentas.ts";
 
 /** Tope opcional por cobro (secreto PEY_TOPE_CENTAVOS). */
 export function revisarTope(monto: number): void {
@@ -28,6 +28,13 @@ export async function emitirCobro(db: SupabaseClient, o: {
   expiracionS?: number;
 }): Promise<CobroRow> {
   revisarTope(o.monto);
+  // Directo a la cuenta de la tienda; sin cuenta activa no se cobra (salvo la tienda demo).
+  const { puede, cuenta } = await cuentaParaCobrar(db, o.tiendaId);
+  if (!puede) {
+    throw new ErrorApi(409, "CUENTA_INACTIVA", o.origen === "tienda"
+      ? "Activa tu cuenta en Ajustes para recibir pagos."
+      : "Tu tienda todavía no activa sus pagos con CoDi. Muy pronto podrás abonar aquí.");
+  }
 
   // Un pendiente a la vez: Pey no cancela, así que los anteriores solo se marcan expirados.
   const { data: pendientes, error: ePend } = await db.from("cobros").select("id, pey_id")
@@ -52,9 +59,6 @@ export async function emitirCobro(db: SupabaseClient, o: {
   if (eFolio) throw eFolio;
   const sufijo = ` - Folio ${String(folio).padStart(6, "0")}`;
   const nombreTienda = (o.tiendaNombre || "Tienda").slice(0, 40 - sufijo.length).trim();
-  // Directo a la cuenta de la tienda si ya está activa; si no, a la de pruebas. Con cuenta
-  // activa, un error de Pey detiene el cobro: nunca se manda a la de pruebas por respaldo.
-  const cuenta = await cuentaActiva(db, o.tiendaId);
   let creado: pey.CobroPey;
   try {
     creado = await pey.crearCobro({

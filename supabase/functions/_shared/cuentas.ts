@@ -40,6 +40,34 @@ export async function cuentaActiva(db: SupabaseClient, tiendaId: string): Promis
   return data as CuentaCobro | null;
 }
 
+/**
+ * Si la tienda puede cobrar y en qué cuenta. Sin cuenta activa no se cobra. Solo la tienda
+ * demo usa la cuenta de pruebas (cuenta = null: la ligada a la API key).
+ */
+export async function cuentaParaCobrar(db: SupabaseClient, tiendaId: string): Promise<{ puede: boolean; cuenta: CuentaCobro | null }> {
+  const { data: t, error } = await db.from("tiendas").select("es_demo").eq("id", tiendaId).single();
+  if (error) throw error;
+  if (t.es_demo) return { puede: true, cuenta: null };
+  const cuenta = await cuentaActiva(db, tiendaId);
+  return { puede: !!cuenta, cuenta };
+}
+
+/** Revisa en Pey todas las cuentas en trámite. Una que falle no detiene a las demás. */
+export async function sincronizarPendientes(db: SupabaseClient): Promise<{ revisadas: number; activadas: number }> {
+  const { data, error } = await db.from("cuentas_cobro").select("*").in("estado", ["pendiente", "procesando"]);
+  if (error) throw error;
+  const r = { revisadas: 0, activadas: 0 };
+  for (const c of (data ?? []) as CuentaCobro[]) {
+    try {
+      r.revisadas++;
+      if ((await sincronizar(db, c)).estado === "activa") r.activadas++;
+    } catch (e) {
+      console.error("no se pudo revisar la cuenta", c.id, e);
+    }
+  }
+  return r;
+}
+
 /** Pregunta a Pey el estado de una cuenta en trámite y lo guarda. */
 export async function sincronizar(db: SupabaseClient, c: CuentaCobro): Promise<CuentaCobro> {
   if (!c.pey_id || (c.estado !== "pendiente" && c.estado !== "procesando")) return c;

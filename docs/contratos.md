@@ -313,4 +313,4 @@ Nombre, eslogan, colores y textos de marca viven solo en `src/config/marca.ts`. 
 
 Cada cuenta: `{ titular, banco, ultimos4, estado, error, created_at }` o `null`. La CLABE completa nunca regresa ni se guarda. Errores: `CLABE_INVALIDA` (400), `EN_TRAMITE` (409), `NO_DISPONIBLE` (403, demo), `DEMASIADOS_INTENTOS` (429, 3 al día).
 
-Tabla `cuentas_cobro`: el tendero solo lee las suyas (RLS); escribe el servidor. Una en trámite a la vez. Se cobra en la activa más reciente: mientras la nueva se activa, sigue la anterior.
+Tabla `cuentas_cobro`: el tendero solo lee las suyas (RLS); escribe el servidor. Una en trámite a la vez. Se cobra en la activa más reciente: mientras la nueva se activa, sigue la anterior. Sin ninguna activa, `crear-cobro` responde `CUENTA_INACTIVA` (409) y `cartoncito` trae `pagos_activos: false`. La tienda demo siempre puede cobrar, en la cuenta de pruebas.

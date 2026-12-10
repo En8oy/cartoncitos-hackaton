@@ -3,6 +3,7 @@ import { manejar, ok, ErrorApi } from "../_shared/respuestas.ts";
 import { leerJson, esToken, exigirUuid } from "../_shared/validacion.ts";
 import { adminClient, cobroPublico, type CobroRow } from "../_shared/supabase.ts";
 import * as pey from "../_shared/pey.ts";
+import { cuentaParaCobrar } from "../_shared/cuentas.ts";
 
 Deno.serve(manejar(async (req) => {
   const body = await leerJson(req);
@@ -19,12 +20,15 @@ Deno.serve(manejar(async (req) => {
   const respuesta: Record<string, unknown> = { ...(data as Record<string, unknown>), puede_simular: pey.puedeSimular };
 
   const { data: c } = await db.from("clientes")
-    .select("id, confirmado_cliente_at, whatsapp_retirado_at")
+    .select("id, tienda_id, confirmado_cliente_at, whatsapp_retirado_at")
     .eq("token_publico", body.token).eq("activo", true).single();
   respuesta.consentimiento = {
     confirmado: !!c?.confirmado_cliente_at,
     recordatorios: !c?.whatsapp_retirado_at,
   };
+
+  // Sin cuenta activa, la tienda no puede recibir pagos: la página no ofrece abonar.
+  respuesta.pagos_activos = (await cuentaParaCobrar(db, c!.tienda_id)).puede;
 
   // Cobro pendiente y vigente, completo (QR, folio, vencimiento) para que el cliente
   // lo pueda pagar desde su página aunque lo haya generado la tienda.
